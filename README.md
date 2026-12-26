@@ -28,7 +28,7 @@ Roadmap
     - Stylized Physics
     - Smear Generation
     - Grease Pencil?
-    - Per Bone Dampening
+    - Per Bone Damping
     - Make everything ability of a ramp
     - Get Recognition :D
 ## [ ] V2.0 ML: experiment with learned motion
