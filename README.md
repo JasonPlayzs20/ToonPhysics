@@ -1,7 +1,7 @@
 # ToonPhysics
 Blender Add-on, WIP, Specializing in physics on different FPS
 Roadmap
-## [ ] V0.0 Flow: 
+## [√] V0.0 Flow: 
     a short bone chain trails a moving root
 ## [ ] V0.1 Bones: 
     point positions drive real bone rotations
