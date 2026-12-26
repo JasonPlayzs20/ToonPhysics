@@ -7,7 +7,7 @@ Roadmap
     point positions drive real bone rotations
 ## [√] V0.2 Controls: 
     UI panel for damping, gravity and reset
-## [ ] V0.3 Stiffness: 
+## [√] V0.3 Stiffness: 
     hair springs back toward its styled shape
 ## [ ] V0.4 Collisions: 
     strands stop passing through the head and body
