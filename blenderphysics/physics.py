@@ -20,10 +20,11 @@ class Ball:
 
 
 class Physics:
-    def __init__(self, fps, gravity, spine):
+    def __init__(self, fps, gravity, spine, hair_damping):
         self.fps = fps
         self.gravity = gravity
         self.spine = spine
+        self.hair_damping = hair_damping
 
     def dt(self):
         return 1 / self.fps
@@ -35,7 +36,7 @@ class Physics:
         return self.spine[index].current_pos - self.spine[index].last_pos
 
     def Vf(self, index, a):
-        return self.Vi(index)*0.95 + a * self.dt() * self.dt()
+        return self.Vi(index)*(1-self.hair_damping) + a * self.dt() * self.dt()
 
     def Loc_proj(self, index):
         return self.spine[index].current_pos + self.Vf(index, self.calc_a())

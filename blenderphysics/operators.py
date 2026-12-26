@@ -7,32 +7,6 @@ from blenderphysics.physics import Physics, Ball
 from mathutils import Vector
 
 
-class OBJECT_OT_sample_operator(bpy.types.Operator):
-    """Sample Operator: Renames the active object and adds a property"""
-
-    bl_idname = "object.sample_operator"
-    bl_label = "Sample Operator"
-    bl_options = {"REGISTER", "UNDO"}
-
-    @classmethod
-    def poll(cls, context: bpy.types.Context) -> bool:
-        return context.active_object is not None
-
-    def execute(self, context: bpy.types.Context) -> set[str]:
-        obj = context.active_object
-
-        # Logic to be tested:
-        # 1. Modify the object name
-        original_name = obj.name
-        obj.name = f"{original_name}_processed"
-
-        # 2. Add a custom property tag
-        obj["is_processed"] = True
-
-        self.report({"INFO"}, f"Processed object: {original_name} -> {obj.name}")
-        return {"FINISHED"}
-
-
 # @dataclass
 # class Ball:
 #     last_pos: Vector
@@ -156,7 +130,7 @@ class OBJECT_OT_bake_physics(bpy.types.Operator):
         context.scene.frame_set(context.scene.frame_start)
         spine = self.read_spine(context)
         fps = context.scene.render.fps / context.scene.render.fps_base
-        physics = Physics(fps, -9.8, spine)
+        physics = Physics(fps, -9.8, spine, context.scene.hair_damping)
         for frame in range(context.scene.frame_start, context.scene.frame_end + 1):
             scene.frame_set(frame)
             spine[0].current_pos = (arm.matrix_world @ root.head).copy()
@@ -171,30 +145,58 @@ class OBJECT_OT_bake_physics(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class OBJECT_OT_reset(bpy.types.Operator):
+    """Reset the active object"""
+    bl_idname = "object.reset"
+    bl_label = "Reset"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        active_bone = context.active_pose_bone
+
+        bone = active_bone
+        root_empty = bpy.data.objects.get("root." + active_bone.name)
+        if root_empty:
+            bpy.data.objects.remove(root_empty, do_unlink=True)
+        while bone is not None:
+            con = bone.constraints.get("sim")
+
+            if con is None:
+                break
+            bpy.data.objects.remove(con.target, do_unlink=True)
+            bone.constraints.remove(con)
+
+            bone = next((c for c in bone.children if c.constraints.get("sim")), None)
+
+        return {"FINISHED"}
+
+
 def pose_menu_func(self, context):
     self.layout.operator(OBJECT_OT_build_spine.bl_idname)
     self.layout.operator(OBJECT_OT_bake_physics.bl_idname)
+    self.layout.operator(OBJECT_OT_reset.bl_idname)
 
 
 def menu_func(self, context: bpy.types.Context):
-    self.layout.operator(OBJECT_OT_sample_operator.bl_idname)
     self.layout.operator(OBJECT_OT_build_spine.bl_idname)
+    self.layout.operator(OBJECT_OT_reset.bl_idname)
 
 
 def register():
-    bpy.utils.register_class(OBJECT_OT_sample_operator)
     bpy.utils.register_class(OBJECT_OT_build_spine)
     bpy.utils.register_class(OBJECT_OT_bake_physics)
+    bpy.utils.register_class(OBJECT_OT_reset)
     bpy.types.VIEW3D_MT_object.append(menu_func)
     bpy.types.VIEW3D_MT_pose.append(pose_menu_func)
 
 
 def unregister():
-    bpy.utils.unregister_class(OBJECT_OT_sample_operator)
     bpy.utils.unregister_class(OBJECT_OT_build_spine)
     bpy.utils.unregister_class(OBJECT_OT_bake_physics)
+    bpy.utils.unregister_class(OBJECT_OT_reset)
     bpy.types.VIEW3D_MT_pose.remove(pose_menu_func)
     bpy.types.VIEW3D_MT_object.remove(menu_func)
+
 
 if __name__ == "__main__":
     register()

@@ -3,9 +3,9 @@ Blender Add-on, WIP, Specializing in physics on different FPS
 Roadmap
 ## [√] V0.0 Flow: 
     a short bone chain trails a moving root
-## [ ] V0.1 Bones: 
+## [√] V0.1 Bones: 
     point positions drive real bone rotations
-## [ ] V0.2 Controls: 
+## [√] V0.2 Controls: 
     UI panel for damping, gravity and reset
 ## [ ] V0.3 Stiffness: 
     hair springs back toward its styled shape
@@ -28,6 +28,8 @@ Roadmap
     - Stylized Physics
     - Smear Generation
     - Grease Pencil?
+    - Per Bone Dampening
+    - Make everything ability of a ramp
     - Get Recognition :D
 ## [ ] V2.0 ML: experiment with learned motion
 
