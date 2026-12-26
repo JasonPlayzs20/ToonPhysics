@@ -11,6 +11,8 @@ Roadmap
     hair springs back toward its styled shape
 ### [√] V0.3.1 PATCH: 
     Targeting the wrong head for stiffness
+### [ ] V0.3.2:
+    Make rotation work with stiffness 
 ## [ ] V0.4 Collisions: 
     strands stop passing through the head and body
 ## [ ] V0.5 Baking: 
