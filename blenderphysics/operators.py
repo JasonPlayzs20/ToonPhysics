@@ -64,7 +64,9 @@ class OBJECT_OT_build_spine(bpy.types.Operator):
             con.name = "sim"
 
             length = (tail - ball_list[-1].current_pos).length
-            ball_list.append(Ball(tail.copy(), tail.copy(), length, empty))
+            rest_offset = tail-head
+
+            ball_list.append(Ball(tail.copy(), tail.copy(), length, empty, rest_offset))
 
             bone = self.valid_selection(context, bone, selected_bones)
 
@@ -88,6 +90,7 @@ class OBJECT_OT_build_spine(bpy.types.Operator):
         ## now we have a chain of empties, in a list.
 
     def execute(self, context: bpy.types.Context) -> set[str]:
+        context.scene.frame_set(context.scene.frame_start)
         self.build_spine(context)
         return {"FINISHED"}
         # con.target
@@ -118,7 +121,8 @@ class OBJECT_OT_bake_physics(bpy.types.Operator):
                 break
 
             length = (tail - ball_list[-1].current_pos).length
-            ball_list.append(Ball(tail.copy(), tail.copy(), length, con.target))
+            rest_offset = tail-head
+            ball_list.append(Ball(tail.copy(), tail.copy(), length, con.target, rest_offset))
             bone = next((c for c in bone.children if c.constraints.get("sim")), None)
 
         return ball_list
@@ -130,7 +134,7 @@ class OBJECT_OT_bake_physics(bpy.types.Operator):
         context.scene.frame_set(context.scene.frame_start)
         spine = self.read_spine(context)
         fps = context.scene.render.fps / context.scene.render.fps_base
-        physics = Physics(fps, -9.8, spine, context.scene.hair_damping)
+        physics = Physics(fps, -9.8, spine, context.scene.hair_damping, context.scene.stiffness)
         for frame in range(context.scene.frame_start, context.scene.frame_end + 1):
             scene.frame_set(frame)
             spine[0].current_pos = (arm.matrix_world @ root.head).copy()

@@ -17,6 +17,8 @@ class VIEW3D_PT_sample_panel(bpy.types.Panel):
         self.layout.operator("object.build_spine")
         self.layout.operator("object.make_physics")
         self.layout.prop(context.scene, "hair_damping")
+        self.layout.prop(context.scene, "stiffness")
+        layout.row().label(text="RESET")
         self.layout.operator("object.reset")
 
 
@@ -37,8 +39,12 @@ def register():
     bpy.utils.register_class(VIEW3D_PT_sample_panel)
     bpy.types.Scene.hair_damping = bpy.props.FloatProperty(
         name="Damping", default=0.1, min=0.0, max=1.0)
+    bpy.types.Scene.stiffness = bpy.props.FloatProperty(
+        name="Stiffness", default=0.1, min=0.0, max=1.0
+    )
 
 
 def unregister():
     bpy.utils.unregister_class(VIEW3D_PT_sample_panel)
     del bpy.types.Scene.hair_damping
+    del bpy.types.Scene.stiffness
