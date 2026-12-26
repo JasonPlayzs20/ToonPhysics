@@ -17,14 +17,16 @@ class Ball:
     current_pos: Vector
     length: float
     empty: bpy.types.Object | None = None
+    rest_offset: Vector | None = None
 
 
 class Physics:
-    def __init__(self, fps, gravity, spine, hair_damping):
+    def __init__(self, fps, gravity, spine, hair_damping, stiffness):
         self.fps = fps
         self.gravity = gravity
         self.spine = spine
         self.hair_damping = hair_damping
+        self.stiffness = stiffness
 
     def dt(self):
         return 1 / self.fps
@@ -42,13 +44,19 @@ class Physics:
         return self.spine[index].current_pos + self.Vf(index, self.calc_a())
         # Multiply by stepping in the future
 
+    def Loc_stiff(self,index):
+        rest_pos = self.spine[0].current_pos - self.spine[index].rest_offset
+        proj = self.Loc_proj(index)
+        gap =  proj - rest_pos
+        return proj + gap*self.stiffness
+
     def Loc_Corr_proj(self, index):
         return self.spine[index - 1].current_pos + (
-                    self.Loc_proj(index) - self.spine[index - 1].current_pos).normalized() * self.spine[index].length
+                    self.Loc_stiff(index) - self.spine[index - 1].current_pos).normalized() * self.spine[index].length
 
     def step(self, index):
         ball = self.spine[index]
-        self.spine[index] = Ball(ball.current_pos, self.Loc_Corr_proj(index), ball.length, ball.empty)
+        self.spine[index] = Ball(ball.current_pos, self.Loc_Corr_proj(index), ball.length, ball.empty, ball.rest_offset)
 
     def run_frame(self):
         for i in range(1, len(self.spine)):
