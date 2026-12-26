@@ -45,7 +45,7 @@ class Physics:
         # Multiply by stepping in the future
 
     def Loc_stiff(self,index):
-        rest_pos = self.spine[0].current_pos + self.spine[index].rest_offset
+        rest_pos = self.spine[index - 1].current_pos + self.spine[index].rest_offset
         proj = self.Loc_proj(index)
         gap =  rest_pos- proj
         return proj + gap*self.stiffness

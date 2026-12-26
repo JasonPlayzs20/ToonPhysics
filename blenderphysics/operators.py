@@ -121,7 +121,7 @@ class OBJECT_OT_bake_physics(bpy.types.Operator):
                 break
 
             length = (tail - ball_list[-1].current_pos).length
-            rest_offset = tail-head
+            rest_offset = tail - ball_list[-1].current_pos
             ball_list.append(Ball(tail.copy(), tail.copy(), length, con.target, rest_offset))
             bone = next((c for c in bone.children if c.constraints.get("sim")), None)
 
